@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Typography, CircularProgress, Box } from "@mui/material";
+import { Typography, CircularProgress, Box, TextField } from "@mui/material";
 import GenericList from "./GenericList";
 import BookListItem, { Book } from "./BookListItem";
 import { api } from "./api";
@@ -8,6 +8,7 @@ function BookListDisplay() {
     const [books, setBooks] = useState<Book[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+    const [searchTerm, setSearchTerm] = useState<string>("");
 
     useEffect(() => {
         const fetchBooks = async () => {
@@ -16,7 +17,6 @@ function BookListDisplay() {
                 setBooks(response.data);
             } catch (err) {
                 setError("Failed to fetch books from the server.");
-                console.error(err);
             } finally {
                 setLoading(false);
             }
@@ -24,6 +24,11 @@ function BookListDisplay() {
 
         fetchBooks();
     }, []);
+
+    const filteredBooks = books.filter(book =>
+        book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        book.author.toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
     if (loading) {
         return (
@@ -38,14 +43,22 @@ function BookListDisplay() {
     }
 
     return (
-        <div>
+        <Box sx={{ maxWidth: 600, margin: 'auto' }}>
+            <TextField
+                fullWidth
+                label="Search by title or author..."
+                variant="outlined"
+                margin="normal"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+            />
             <GenericList
-                items={books}
+                items={filteredBooks}
                 renderItem={(book) => (
                     <BookListItem key={book.id} book={book} />
                 )}
             />
-        </div>
+        </Box>
     );
 }
 

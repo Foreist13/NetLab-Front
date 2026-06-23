@@ -1,13 +1,19 @@
 import { useEffect, useState } from "react";
-import { Typography, CircularProgress, Box } from "@mui/material";
-import GenericList from "./GenericList";
-import UserListItem, { User } from "./UserListItem";
+import { CircularProgress, Box, Paper, List, ListItem, ListItemText, Divider, TextField, Typography } from "@mui/material";
 import { api } from "./api";
+
+interface User {
+    id: number;
+    username: string;
+    email: string;
+    name: string;
+}
 
 function UserListDisplay() {
     const [users, setUsers] = useState<User[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+    const [searchTerm, setSearchTerm] = useState<string>("");
 
     useEffect(() => {
         const fetchUsers = async () => {
@@ -16,7 +22,6 @@ function UserListDisplay() {
                 setUsers(response.data);
             } catch (err) {
                 setError("Failed to fetch users from the server.");
-                console.error(err);
             } finally {
                 setLoading(false);
             }
@@ -25,12 +30,14 @@ function UserListDisplay() {
         fetchUsers();
     }, []);
 
+    const filteredUsers = users.filter(user =>
+        user.username?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        user.name?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
     if (loading) {
-        return (
-            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
-                <CircularProgress />
-            </Box>
-        );
+        return <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}><CircularProgress /></Box>;
     }
 
     if (error) {
@@ -38,14 +45,31 @@ function UserListDisplay() {
     }
 
     return (
-        <div>
-            <GenericList
-                items={users}
-                renderItem={(user) => (
-                    <UserListItem key={user.id} user={user} />
-                )}
+        <Box sx={{ maxWidth: 600, margin: 'auto', mt: 2 }}>
+            <TextField
+                fullWidth
+                label="Search by username, email, or name..."
+                variant="outlined"
+                margin="normal"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
             />
-        </div>
+            <Paper elevation={3} sx={{ mt: 2 }}>
+                <List>
+                    {filteredUsers.map((user) => (
+                        <div key={user.id}>
+                            <ListItem>
+                                <ListItemText
+                                    primary={user.username}
+                                    secondary={`Name: ${user.name} | Email: ${user.email}`}
+                                />
+                            </ListItem>
+                            <Divider />
+                        </div>
+                    ))}
+                </List>
+            </Paper>
+        </Box>
     );
 }
 

@@ -25,11 +25,13 @@ function Navbar() {
                     {token && (
                         <>
                             <Button color="inherit" component={RouterLink} to="/books">Book List</Button>
-                            <Button color="inherit" component={RouterLink} to="/users">User List</Button>
+                            <Button color="inherit" component={RouterLink} to="/profile">My Profile</Button>
                             {(role === 'STAFF' || role === 'ADMIN' || role === 'LIBRARY_STAFF') && (
                                 <>
+                                    <Button color="inherit" component={RouterLink} to="/users">User List</Button>
                                     <Button color="inherit" component={RouterLink} to="/add-user">Add User</Button>
                                     <Button color="inherit" component={RouterLink} to="/add-book">Add Book</Button>
+                                    <Button color="inherit" component={RouterLink} to="/loans">Manage Loans</Button>
                                 </>
                             )}
                             <Button color="error" variant="contained" onClick={handleLogout}>Logout</Button>
